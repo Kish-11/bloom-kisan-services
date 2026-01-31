@@ -1,7 +1,7 @@
 package bloomkisan.app.service;
 
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import bloomkisan.app.dto.SignUpDto;
@@ -13,14 +13,24 @@ import bloomkisan.app.request.SignUpRequest;
 @Service
 public class AuthService {
     
-    @Autowired
-    private UserRepo userRepo;
+    
+    private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
+
+    public AuthService(UserRepo userRepo, PasswordEncoder passwordEncoder) {
+        this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     public SignUpDto signUpUser(SignUpRequest signUpRequest){
         try{
+            if(userRepo.existsByEmail(signUpRequest.getEmail())){
+                throw new Exception("Email already in use");
+            }
             User user = requestToUser(signUpRequest);
-            User savedUser = userRepo.save(user);
-            SignUpDto signUpDto = signInUser(savedUser);
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            //User savedUser = userRepo.save(user);
+            SignUpDto signUpDto = signInUser(userRepo.save(user));
             signUpDto.setIsSuccess(true);
             return signUpDto;
         }catch(Exception e){

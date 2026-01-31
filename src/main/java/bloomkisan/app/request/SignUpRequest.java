@@ -18,7 +18,7 @@ public class SignUpRequest {
 
     @NotBlank
     @NumberFormat
-    private Integer phoneNumber;
+    private String phoneNumber;
      
     @NotBlank
     private String userName;
